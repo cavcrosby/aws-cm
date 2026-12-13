@@ -26,8 +26,8 @@ def main(args: argparse.Namespace) -> None:
     """Start the main program execution."""
     logging.basicConfig(level=os.getenv("LOGLEVEL", logging.INFO))
     opentofu_user: User = boto3.resource("iam").User("opentofu")
-    admin_user: User = boto3.resource("iam").User("admin")
-    login_profile: LoginProfile = admin_user.LoginProfile()
+    cavcrosby_user: User = boto3.resource("iam").User("cavcrosby")
+    login_profile: LoginProfile = cavcrosby_user.LoginProfile()
     ADMIN_ACCESS_POLICY_ARN = "arn:aws:iam::aws:policy/AdministratorAccess"
     bucket: Bucket = boto3.resource("s3").Bucket(
         f"{hashlib.sha256(args.account_name.encode()).hexdigest()[:12]}-aws-cm"
@@ -47,10 +47,10 @@ def main(args: argparse.Namespace) -> None:
         bucket.object_versions.delete()
         bucket.delete()
 
-        [access_key.delete() for access_key in admin_user.access_keys.all()]  # type: ignore[func-returns-value] # list expr used solely for inline iteration
-        admin_user.detach_policy(PolicyArn=ADMIN_ACCESS_POLICY_ARN)
+        [access_key.delete() for access_key in cavcrosby_user.access_keys.all()]  # type: ignore[func-returns-value] # list expr used solely for inline iteration
+        cavcrosby_user.detach_policy(PolicyArn=ADMIN_ACCESS_POLICY_ARN)
         login_profile.delete()
-        admin_user.delete()
+        cavcrosby_user.delete()
 
         [access_key.delete() for access_key in opentofu_user.access_keys.all()]  # type: ignore[func-returns-value] # list expr used solely for inline iteration
         opentofu_user.detach_policy(PolicyArn=ADMIN_ACCESS_POLICY_ARN)
@@ -83,10 +83,10 @@ def main(args: argparse.Namespace) -> None:
             for _ in range(32)
         )
 
-        admin_user.create()
+        cavcrosby_user.create()
         login_profile.create(Password=password)
-        admin_user.attach_policy(PolicyArn=ADMIN_ACCESS_POLICY_ARN)
-        logger.info(f"{admin_user.user_name} password: {password}")
+        cavcrosby_user.attach_policy(PolicyArn=ADMIN_ACCESS_POLICY_ARN)
+        logger.info(f"{cavcrosby_user.user_name} password: {password}")
 
         bucket.create()
         bucket.Versioning().enable()
