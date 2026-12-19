@@ -21,7 +21,7 @@ terraform {
     bucket  = "0d6e4079e367-aws-cm"
     key     = "account-main/terraform.tfstate"
     region  = "us-east-1"
-    profile = "opentofu"
+    profile = "cavcrosby"
   }
 
   # renovate: datasource=github-releases packageName=opentofu/opentofu versioning=hashicorp
@@ -30,7 +30,7 @@ terraform {
 
 provider "aws" {
   region  = "us-east-1"
-  profile = "opentofu"
+  profile = "cavcrosby"
 }
 
 resource "aws_budgets_budget" "max_monthly_costs" {
